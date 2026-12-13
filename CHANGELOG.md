@@ -32,6 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   EasySpin.
 - The ZnO:Mn MFM example uses the negative axial D.
 
+### Notes
+
+- Archived on Zenodo: version DOI 10.5281/zenodo.25155028, concept DOI
+  10.5281/zenodo.24358712.
+
 ## [0.1.1] - 2026-11-23
 
 ### Added
