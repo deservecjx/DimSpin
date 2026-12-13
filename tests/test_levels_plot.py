@@ -2,6 +2,7 @@
 
 import logging
 
+import numpy as np
 import pytest
 
 from dimspin.Class_Spec import Spec
@@ -33,12 +34,34 @@ def make_spec(method='High_Field_Method', sample='Crystal_Oneside'):
 def test_level_curves_without_resonances() -> None:
     plt = pytest.importorskip('matplotlib.pyplot')
     _, ax = plt.subplots()
-    result = plot_energy_levels(make_spin(), make_spec(), show_resonances=False,
+    levels = plot_energy_levels(make_spin(), make_spec(), show_resonances=False,
                                 npoints=200, ax=ax)
-    assert result is ax
+    assert isinstance(levels, np.ndarray)
+    assert levels.shape == (2, 200)
     assert len(ax.lines) == 2
     assert len(ax.texts) == 0
     plt.close(ax.figure)
+
+
+def test_show_false_returns_the_levels_without_drawing() -> None:
+    plt = pytest.importorskip('matplotlib.pyplot')
+    plt.close('all')
+    levels = plot_energy_levels(make_spin(), make_spec(), npoints=150, show=False)
+    assert isinstance(levels, np.ndarray)
+    assert levels.shape == (2, 150)
+    assert plt.get_fignums() == []
+
+
+def test_returned_levels_are_sorted_energies_of_the_prepared_spin() -> None:
+    levels = plot_energy_levels(make_spin(), make_spec(), npoints=5, show=False)
+    assert np.all(np.diff(levels, axis=0) >= 0.0)
+
+
+def test_every_level_is_returned_for_a_half_integer_spin() -> None:
+    spin = Spin(3/2, 0)
+    spin.g = 2.0
+    levels = plot_energy_levels(spin, make_spec(), npoints=8, show=False)
+    assert levels.shape == (4, 8)
 
 
 @pytest.mark.parametrize('method', ['High_Field_Method', 'Adaptive_Grid_Method'])

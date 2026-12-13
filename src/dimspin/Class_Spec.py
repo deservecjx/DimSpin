@@ -21,6 +21,7 @@ class Spec:
         self.sample = 'Crystal_Oneside'
 
         self.mwfreq = 9560.000
+        self.parallel = False
 
         self.lw = np.zeros(2)
         self.lw_lorentzian = 1
@@ -43,6 +44,8 @@ class Spec:
 
         self.npowder = 2000
         self.max_workers = None
+        self.tol_freq = 0.5
+        self.min_width = 1.0
         self.linecolor = 'red'
 
     def clone(self):
@@ -68,6 +71,8 @@ class Spec:
         to ``specpoints`` points; an already expanded axis must be uniformly
         spaced, and it sets ``specpoints`` when that is zero. The method is
         idempotent. ``max_workers``, when given, must be a positive integer.
+        ``tol_freq`` and ``min_width`` must be positive numbers; they tune the
+        adaptive-grid method.
         ``rotaxis`` is deprecated and unused: the rotation mode turns the
         crystal about the laboratory x axis, and the initial orientation comes
         from ``crystal_orientation``.
@@ -180,6 +185,9 @@ class Spec:
 
         if self.max_workers is not None:
             self.max_workers = _positive_int(self.max_workers, 'max_workers')
+
+        self.tol_freq = _positive_number(self.tol_freq, 'tol_freq')
+        self.min_width = _positive_number(self.min_width, 'min_width')
 
         if self.method not in ('High_Field_Method', 'Adaptive_Grid_Method'):
             raise ValueError("Only 'High_Field_Method' or 'Adaptive_Grid_Method' is allowed.")

@@ -1,7 +1,5 @@
 """Energy-level diagram of an S = 1 centre, with the resonances of the spectrum."""
 
-import matplotlib.pyplot as plt
-
 from dimspin import Spec, Spin, plot_energy_levels
 
 
@@ -23,8 +21,8 @@ def main():
     spec.lw_gaussian = 1.0
     spec.Temperature = 298.0
 
-    plot_energy_levels(spin, spec)
-    plt.show()
+    levels = plot_energy_levels(spin, spec)
+    print("level array shape:", levels.shape)
 
 
 if __name__ == "__main__":

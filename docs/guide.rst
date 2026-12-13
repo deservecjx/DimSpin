@@ -81,6 +81,13 @@ Parameter-modulation amplitudes
    ``Spec.modtype`` is ``"param"``, used, for example, when the perturbation
    keeps a fixed orientation relative to the crystal. Their orientation is
    set by ``delta_orientation``.
+``dB2``, ``dB4``, ``dB6``
+   Changes of the high-order coefficients ``B2``, ``B4`` and ``B6`` used by
+   parameter modulation, with the same 5, 9 and 13 entries ordered by
+   :math:`q = -k, \ldots, k`. Unlike dg/dD/dA they stay in the frame of
+   ``B2``/``B4``/``B6``, set by ``tensor_orientation``. The entries
+   ``dB2[2]`` and ``dB2[4]`` correspond to :math:`B_2^0` and :math:`B_2^2`
+   and cannot be given together with a nonzero ``dD``.
 
 Spin-electric coupling tensors
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -121,6 +128,8 @@ Tensor orientations
 ``delta_orientation``
    Orientation of the parameter-modulation amplitudes dg, dD and dA, also in
    the molecular frame. ``None`` makes it equal to ``tensor_orientation``.
+   The high-order amplitudes dB2/dB4/dB6 are not affected: they follow
+   ``tensor_orientation`` together with B2/B4/B6.
 
 Spec parameters
 ---------------
@@ -134,6 +143,22 @@ Resonance search
    with Brent iterations; the second refines the energy-level diagram
    adaptively and solves spline segments analytically. See :doc:`theory` for
    how they differ and when the high-field tracking can fail.
+``tol_freq``
+   Tolerance in MHz for matching a spline root's level gap to ``mwfreq`` when
+   the adaptive-grid method backfills intensities; default 0.5. A root whose
+   actual gap deviates by more is discarded, which filters roots whose level
+   indices were misassigned at a crossing.
+``min_width``
+   Smallest field segment in G used by the adaptive-grid subdivision; default
+   1.0. Lowering it, for example to 0.1, resolves the gap jump at an avoided
+   crossing more finely, at the cost of more segments; this is needed when a
+   strong transition next to an avoided crossing is otherwise lost.
+``parallel``
+   ``False`` (default) puts the microwave field perpendicular to the static
+   field, giving the usual :math:`\Delta m_S = \pm 1` transitions. ``True``
+   puts it along the static field (parallel mode), so the transition operator
+   becomes :math:`S_z` and the observed transitions are the
+   :math:`\Delta m_S = 0` ones allowed by state mixing.
 
 Sample mode
 ~~~~~~~~~~~
@@ -153,8 +178,8 @@ Modulation
 ``Bmod``, ``Emod``
    Modulation amplitudes. Use one of them for magnetic- or electric-field
    modulation, and leave both zero for parameter modulation, which takes its
-   amplitudes from ``Spin.dg``, ``Spin.dD`` and ``Spin.dA`` (see
-   :doc:`theory`).
+   amplitudes from ``Spin.dg``/``Spin.dD``/``Spin.dA`` and
+   ``Spin.dB2``/``Spin.dB4``/``Spin.dB6`` (see :doc:`theory`).
 ``Edirection``
    Direction of the electric field, a 3-vector in the laboratory frame.
    Required when ``Emod`` is nonzero.
@@ -262,7 +287,9 @@ Post-processing
 is given, which is convenient for multi-panel figures.
 :func:`~dimspin.Levels_Plot.plot_energy_levels` draws the energy levels of one
 crystal orientation with the resonance fields marked; it only supports
-``sample = "Crystal_Oneside"``.
+``sample = "Crystal_Oneside"``. It returns the level energies in MHz as an
+array with one row per level and ``npoints`` columns; ``show=False`` skips the
+drawing and returns the array only, like ``autosim(..., show=False)``.
 
 Common errors
 ~~~~~~~~~~~~~
@@ -277,7 +304,10 @@ Common errors
   at least one width.
 - ``B2^0/B2^2 are equivalent to the D tensor``: use ``D`` or the ``B2``
   entries, not both.
+- ``dB2^0/dB2^2 are equivalent to the Delta D tensor``: use ``dD`` or the
+  ``dB2`` entries, not both.
 - ``Electric field modulation is selected, but modulating electric field is
   not given``: ``Emod`` needs a nonzero ``Edirection``.
 - ``Parameter modulation is selected, but no ... tensor``: ``modtype =
-  "param"`` needs a nonzero ``dg``, ``dD`` or ``dA``.
+  "param"`` needs a nonzero ``dg``, ``dD``, ``dA``, ``dB2``, ``dB4`` or
+  ``dB6``.

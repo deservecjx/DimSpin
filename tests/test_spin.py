@@ -267,3 +267,88 @@ def test_delta_orientation_is_independent_of_the_e_tensor_frame() -> None:
 
     assert np.allclose(spin.R_dtf2lf, resolve_orientation([0.0, np.pi / 6, 0.0]))
     assert not np.allclose(spin.R_dtf2lf, spin.R_etf2lf)
+
+
+def test_invalid_db_lengths_are_rejected() -> None:
+    sizes = {'dB2': 4, 'dB4': 8, 'dB6': 12}
+    for name, size in sizes.items():
+        spin = quiet_spin(S=1, I=0)
+        spin.g = 2.0
+        setattr(spin, name, np.zeros(size))
+        with pytest.raises(ValueError):
+            spin.identity_tensor()
+
+
+def test_dd_and_db2_conflict_is_rejected() -> None:
+    spin = quiet_spin(S=1, I=0)
+    spin.g = 2.0
+    spin.dD = 1.0
+    spin.dB2[2] = 1.0
+    with pytest.raises(ValueError):
+        spin.identity_tensor()
+
+
+def test_db_is_cleared_for_half_integer_spin(caplog) -> None:
+    logging.disable(logging.NOTSET)
+    spin = Spin(1/2, 0)
+    spin.g = 2.0
+    spin.dB4[4] = 1.0
+    with caplog.at_level(logging.WARNING):
+        spin.identity_tensor()
+    assert not spin.dB4.any()
+    assert any('zero-field' in record.getMessage() for record in caplog.records)
+
+
+def test_db4_modulation_enters_the_hamiltonian() -> None:
+    def prepared(b4, db4=None):
+        spin = Spin(2, 0)
+        spin.g = 2.0
+        spin.B4 = np.zeros(9)
+        spin.B4[4] = b4
+        if db4 is not None:
+            spin.dB4 = np.zeros(9)
+            spin.dB4[4] = db4
+        spin.identity_tensor()
+        spin.update_Btensor()
+        spin.update_H_initial()
+        return spin
+
+    center = prepared(2.0, 0.05)
+    plus = prepared(2.05)
+    minus = prepared(1.95)
+
+    center.modulate_param(3500.0, 'positive')
+    assert np.allclose(center.H_total, plus.H_initial + 3500.0 * plus.H_g_grad)
+
+    center.modulate_param(3500.0, 'negative')
+    assert np.allclose(center.H_total, minus.H_initial + 3500.0 * minus.H_g_grad)
+
+
+def test_db4_spectrum_flips_with_the_sign_of_the_modulation() -> None:
+    from dimspin import Spec, autosim
+
+    def make_spin(db4):
+        spin = Spin(2, 0)
+        spin.g = 2.0
+        spin.B4 = np.zeros(9)
+        spin.B4[4] = 2.0
+        spin.dB4 = np.zeros(9)
+        spin.dB4[4] = db4
+        return spin
+
+    spec = Spec()
+    spec.method = 'High_Field_Method'
+    spec.sample = 'Crystal_Oneside'
+    spec.modtype = 'param'
+    spec.mwfreq = 9560.0
+    spec.fieldrange = [2800.0, 4000.0]
+    spec.specpoints = 400
+    spec.lw_lorentzian = 2.0
+    spec.lw_gaussian = 1.0
+    spec.Temperature = 4.0
+
+    positive = autosim(make_spin(0.05), spec, show=False, parallel=False)
+    negative = autosim(make_spin(-0.05), spec, show=False, parallel=False)
+
+    assert np.abs(positive).max() > 0.0
+    assert np.allclose(positive, -negative, rtol=1e-9, atol=1e-15)

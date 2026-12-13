@@ -39,9 +39,10 @@ def _build_H0_H1(spin, spec, modulation_symbol):
         H0 = spin.H_initial + sign * spin.H_Einitial
         H1 = spin.H_g_grad + sign * spin.H_T_grad
     else:
-        if not (spin.dg1.any() or spin.dD1.any() or spin.dA1.any()):
+        if not (spin.dg1.any() or spin.dD1.any() or spin.dA1.any()
+                or spin.dB2.any() or spin.dB4.any() or spin.dB6.any()):
             raise ValueError('Parameter modulation is selected, but no '
-                             'Delta g / Delta D / Delta A is given on the Spin.')
+                             'Delta g / Delta D / Delta A / Delta B is given on the Spin.')
         H0 = spin.H_initial + sign * spin.H_delta_const
         H1 = spin.H_g_grad + sign * spin.H_dg_grad
     return H0, H1
@@ -107,7 +108,8 @@ def eigenfield_method(spin, spec, modulation_symbol):
             for kk in range(jj + 1, spin.total_Level):
                 if abs(abs(eigvals[kk] - eigvals[jj]) - spec.mwfreq) > tol_freq:
                     continue
-                p = transition_probability(spin.S, spin.I, spin.g1, eigvecs, jj, kk)
+                p = transition_probability(spin.S, spin.I, spin.g1, eigvecs, jj, kk,
+                                           parallel=getattr(spec, 'parallel', False))
                 if p > 0.0:
                     pd = population_difference(eigvals, jj, kk, spec.Temperature)
                     transitions.append((B, jj, kk, p * pd))

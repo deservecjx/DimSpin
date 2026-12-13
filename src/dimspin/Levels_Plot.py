@@ -71,23 +71,26 @@ def _resonance_pairs(spin, spec, modulation_symbol, method, truncate):
 
 def plot_energy_levels(spin, spec, modulation_symbol='positive', method=None,
                        npoints=2000, show_resonances=True, truncate=True,
-                       ax=None, **kwargs):
+                       ax=None, show=True, **kwargs):
     """
     Inputs: Spin and Spec objects; modulation_symbol ("positive" or
     "negative"); method name (defaults to ``spec.method``); number of points
     on the level curves; whether to draw resonance arrows; whether to apply
-    the spectrum truncation; optional axes; extra line keywords.
+    the spectrum truncation; optional axes; whether to draw the figure and
+    call ``plt.show()``; extra line keywords.
 
-    Returns: the axes used.
+    Returns: the energy levels in MHz, an array with one row per level and
+    ``npoints`` columns along ``spec.fieldrange``. The rows are sorted by
+    energy at each field, the same order as the plotted curves.
 
-    Notes: only ``spec.sample == 'Crystal_Oneside'`` is supported. The arrows
-    use the same method and modulation sign as the spectrum, so they stay
-    consistent with the simulated peaks. With High_Field_Method the sorted
-    level indices can be followed incorrectly at strong level crossings; this
-    is a known limitation of the method itself.
+    Notes: only ``spec.sample == 'Crystal_Oneside'`` is supported. With
+    ``show=False`` the levels are calculated and returned without importing
+    matplotlib or drawing anything, and ``ax`` is ignored. The arrows use the
+    same method and modulation sign as the spectrum, so they stay consistent
+    with the simulated peaks. With High_Field_Method the sorted level indices
+    can be followed incorrectly at strong level crossings; this is a known
+    limitation of the method itself.
     """
-    import matplotlib.pyplot as plt
-
     if spec.sample != 'Crystal_Oneside':
         raise ValueError(
             "plot_energy_levels only supports a single orientation "
@@ -103,6 +106,11 @@ def plot_energy_levels(spin, spec, modulation_symbol='positive', method=None,
 
     B, E = _level_curves(H0, H1, spec.fieldrange, npoints)
 
+    if not show:
+        return E
+
+    import matplotlib.pyplot as plt
+
     if ax is None:
         ax = plt.gca()
     for i in range(E.shape[0]):
@@ -116,4 +124,5 @@ def plot_energy_levels(spin, spec, modulation_symbol='positive', method=None,
 
     ax.set_xlabel('Magnetic field (G)')
     ax.set_ylabel('Energy (MHz)')
-    return ax
+    plt.show()
+    return E

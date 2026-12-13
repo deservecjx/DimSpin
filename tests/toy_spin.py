@@ -25,6 +25,9 @@ class ToySpin:
         self.dg1 = np.zeros((3, 3)) if dg is None else np.asarray(dg, dtype=float)
         self.dD1 = np.zeros((3, 3))
         self.dA1 = np.zeros((3, 3))
+        self.dB2 = np.zeros(5)
+        self.dB4 = np.zeros(9)
+        self.dB6 = np.zeros(13)
         self.H_initial = np.zeros((self.total_Level, self.total_Level))
         if D is not None:
             self.H_initial = self.H_initial + H_ZFS(D, S, I)

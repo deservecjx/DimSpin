@@ -122,7 +122,10 @@ A transition between levels j and k at resonance field B carries the intensity
 
 where :math:`H_1 = \sum_j g_{xj} S_j` is the microwave coupling for a
 microwave field along the laboratory x axis and :math:`p` are the Boltzmann
-populations at that field, normalized to unit sum.
+populations at that field, normalized to unit sum. With ``Spec.parallel =
+True`` the microwave field is along the static field instead, and the
+coupling becomes :math:`H_1 = \sum_j g_{zj} S_j`, so the observed transitions
+are the :math:`\Delta m_S = 0` ones allowed by state mixing.
 
 The search is run twice, once for each modulation sign: magnetic-field
 modulation shifts the swept field by :math:`\pm B_\mathrm{mod}`, electric-field

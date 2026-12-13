@@ -2,7 +2,8 @@
 
 The Spin object stores the g, D and A tensors, the spin-electric coupling
 tensors T, R and F, the high-order zero-field coefficients B2/B4/B6, and the
-parameter-modulation amplitudes dg/dD/dA. :meth:`Spin.identity_tensor`
+parameter-modulation amplitudes dg/dD/dA and dB2/dB4/dB6.
+:meth:`Spin.identity_tensor`
 validates and normalizes them; :meth:`Spin.update_Btensor` and
 :meth:`Spin.update_H_initial` prepare the crystal-frame tensors and the
 field-independent Hamiltonian; the ``modulate_*`` methods set ``H_total`` for
@@ -109,6 +110,9 @@ class Spin:
         self.B2 = np.zeros(5)
         self.B4 = np.zeros(9)
         self.B6 = np.zeros(13)
+        self.dB2 = np.zeros(5)
+        self.dB4 = np.zeros(9)
+        self.dB6 = np.zeros(13)
         self.g1 = np.zeros((3, 3))
         self.D1 = np.zeros((3, 3))
         self.A1 = np.zeros((3, 3))
@@ -183,7 +187,9 @@ class Spin:
         ``Etensor_orientation`` and the modulation amplitudes use
         ``delta_orientation``, which defaults to ``tensor_orientation``.
         B2^0/B2^2 duplicate the D tensor and cannot be given together with a
-        nonzero D. Unrecognized shapes raise ValueError instead of being
+        nonzero D. dB2/dB4/dB6 mirror B2/B4/B6 as modulation amplitudes, and
+        dB2^0/dB2^2 cannot be given together with a nonzero dD.
+        Unrecognized shapes raise ValueError instead of being
         silently dropped.
         """
         from .Tensor import Dtensor
@@ -201,6 +207,16 @@ class Spin:
             raise ValueError("B4 must contain exactly 9 elements (q = -4 ... 4).")
         if self.B6.size != 13:
             raise ValueError("B6 must contain exactly 13 elements (q = -6 ... 6).")
+
+        self.dB2 = np.asarray(self.dB2, dtype=float)
+        self.dB4 = np.asarray(self.dB4, dtype=float)
+        self.dB6 = np.asarray(self.dB6, dtype=float)
+        if self.dB2.size != 5:
+            raise ValueError("dB2 must contain exactly 5 elements (q = -2 ... 2).")
+        if self.dB4.size != 9:
+            raise ValueError("dB4 must contain exactly 9 elements (q = -4 ... 4).")
+        if self.dB6.size != 13:
+            raise ValueError("dB6 must contain exactly 13 elements (q = -6 ... 6).")
 
         self.g = _as_matrix(self.g, 'g', allow_scalar=True,
                             scalar_factory=lambda x: x * np.eye(3),
@@ -226,7 +242,8 @@ class Spin:
         if self.S == 1 / 2:
             had_zfs = any(_array_any(value) for value in
                           (self.D, self.Rx, self.Ry, self.Rz,
-                           self.B2, self.B4, self.B6))
+                           self.B2, self.B4, self.B6,
+                           self.dB2, self.dB4, self.dB6))
             self.D = np.zeros((3, 3))
             self.Rx = np.zeros((3, 3))
             self.Ry = np.zeros((3, 3))
@@ -234,6 +251,9 @@ class Spin:
             self.B2 = np.zeros(5)
             self.B4 = np.zeros(9)
             self.B6 = np.zeros(13)
+            self.dB2 = np.zeros(5)
+            self.dB4 = np.zeros(9)
+            self.dB6 = np.zeros(13)
             if had_zfs:
                 logging.warning('S = 1/2: zero-field splitting is not applicable and has been cleared.')
         else:
@@ -285,6 +305,16 @@ class Spin:
                                  vector_factory=np.diag,
                                  base_factory=lambda x: x,
                                  two_factory=lambda x: Dtensor(x[0], x[1]))
+        if self.dD.any():
+            conflicts = []
+            if self.dB2[2] != 0:
+                conflicts.append('dB2[2] (dB2^0)')
+            if self.dB2[4] != 0:
+                conflicts.append('dB2[4] (dB2^2)')
+            if conflicts:
+                raise ValueError('dB2^0/dB2^2 are equivalent to the Delta D tensor, and cannot '
+                                 'be defined together with a non-zero Delta D: '
+                                 + ', '.join(conflicts) + '.')
         if self.I == 0:
             self.dA = np.zeros((3, 3))
         else:
@@ -321,7 +351,8 @@ class Spin:
 
         Notes: call this before assembling a Hamiltonian. For the first angle
         or a single-crystal one-side simulation the rotation is the identity.
-        The modulation amplitudes use their own rotation ``R_dtf2lf_rotated``.
+        The modulation amplitudes use their own rotation ``R_dtf2lf_rotated``;
+        dB2/dB4/dB6 stay in the B2/B4/B6 frame and use ``R_tf2lf_rotated``.
         """
         R = self.R_tf2lf_rotated
         R_delta = self.R_dtf2lf_rotated
@@ -342,6 +373,11 @@ class Spin:
         if self.dA1.any():
             from .Team_Hyperfine import H_Hyperfine
             self.H_delta_const = self.H_delta_const + H_Hyperfine(self.dA1, self.S, self.I)
+        if self.dB2.any() or self.dB4.any() or self.dB6.any():
+            from .Team_ZFS_HighOrder import B_arrays_to_dict, H_ZFS_HighOrder
+            dB = B_arrays_to_dict(self.dB2, self.dB4, self.dB6)
+            self.H_delta_const = self.H_delta_const + H_ZFS_HighOrder(
+                dB, self.S, self.I, R=self.R_tf2lf_rotated.T)
 
     def update_H_initial(self):
         """
@@ -389,8 +425,8 @@ class Spin:
 
         Returns: nothing; ``H_total`` is set.
 
-        Notes: dg/dD/dA are added as the modulation term; only nonzero parts
-        contribute.
+        Notes: dg/dD/dA and dB2/dB4/dB6 are added as the modulation term;
+        only nonzero parts contribute.
         """
         if modulation_symbol == 'positive':
             sign = 1

@@ -12,21 +12,23 @@ import numpy as np
 from .Spin_Operators import Sx_get, Sy_get, Sz_get
 
 
-def transition_probability(S, I, g, eigvecs, jj, kk):
+def transition_probability(S, I, g, eigvecs, jj, kk, parallel=False):
     """
     Inputs: electron and nuclear spins; 3x3 g tensor; eigenvectors at the
-    resonance field; level indices jj and kk.
+    resonance field; level indices jj and kk; whether the microwave field is
+    parallel to the static field.
 
-    Returns: the squared matrix element ``|<kk|H1|jj>|^2``, with
-    H1 = g[0, :] . S the microwave coupling.
+    Returns: the squared matrix element ``|<kk|H1|jj>|^2``.
 
-    Notes: the first row of ``g`` is used because the microwave field is taken
-    along the laboratory x axis.
+    Notes: the first row of ``g`` is used when the microwave field is
+    perpendicular to the static field (the laboratory x axis), and the third
+    row when ``parallel=True`` (B1 along the static field, laboratory z axis).
     """
     Sx = Sx_get(S, I)
     Sy = Sy_get(S, I)
     Sz = Sz_get(S, I)
-    H1 = g[0][0] * Sx + g[0][1] * Sy + g[0][2] * Sz
+    row = g[2] if parallel else g[0]
+    H1 = row[0] * Sx + row[1] * Sy + row[2] * Sz
     element = np.dot(np.dot(eigvecs[:, kk].T.conjugate(), H1), eigvecs[:, jj])
     return np.absolute(element) ** 2
 
@@ -139,11 +141,12 @@ def _find_root(func, field_left, field_right, fa, fb, xtol, rtol):
 
 
 def _root_record(spin, mwFreq, set_field, field_left, field_right, jj, kk,
-                 Temperature, fa, fb, xtol):
+                 Temperature, fa, fb, xtol, parallel=False):
     """
     Inputs: Spin object; microwave frequency (MHz); callable that sets the
     field-dependent Hamiltonian; bracket endpoints; level indices jj and kk;
-    temperature (K); endpoint residuals; absolute tolerance.
+    temperature (K); endpoint residuals; absolute tolerance; whether the
+    microwave field is parallel to the static field.
 
     Returns: (field, jj, kk, intensity), or None when the transition
     probability is zero.
@@ -156,7 +159,8 @@ def _root_record(spin, mwFreq, set_field, field_left, field_right, jj, kk,
     field = _find_root(residual, field_left, field_right, fa, fb, xtol=xtol, rtol=1e-6)
     set_field(field)
     eigvals, eigvecs = np.linalg.eigh(spin.H_total)
-    probability = transition_probability(spin.S, spin.I, spin.g1, eigvecs, jj, kk)
+    probability = transition_probability(spin.S, spin.I, spin.g1, eigvecs, jj, kk,
+                                         parallel=parallel)
     if probability > 0.0:
         difference = population_difference(eigvals, jj, kk, Temperature)
         return (field, jj, kk, probability * difference)
@@ -164,11 +168,12 @@ def _root_record(spin, mwFreq, set_field, field_left, field_right, jj, kk,
 
 
 def find_root_Emod(spin, mwFreq, EF, field_left, field_right, jj, kk,
-                   modulation_symbol, Temperature, fa=None, fb=None):
+                   modulation_symbol, Temperature, fa=None, fb=None, parallel=False):
     """
     Inputs: Spin object; microwave frequency (MHz); electric-field vector EF;
     bracket endpoints; level indices jj and kk; modulation_symbol ("positive"
-    or "negative"); temperature (K); optional endpoint residuals.
+    or "negative"); temperature (K); optional endpoint residuals; whether the
+    microwave field is parallel to the static field.
 
     Returns: (field, jj, kk, intensity), or None when the transition
     probability is zero.
@@ -179,15 +184,17 @@ def find_root_Emod(spin, mwFreq, EF, field_left, field_right, jj, kk,
         spin, mwFreq,
         lambda x: spin.modulate_E_T(x, EF, modulation_symbol),
         field_left, field_right, jj, kk, Temperature, fa, fb, xtol=0.01,
+        parallel=parallel,
     )
 
 
 def find_root_Bmod(spin, mwFreq, Bmod, field_left, field_right, jj, kk,
-                   modulation_symbol, Temperature, fa=None, fb=None):
+                   modulation_symbol, Temperature, fa=None, fb=None, parallel=False):
     """
     Inputs: Spin object; microwave frequency (MHz); modulated field Bmod (G);
     bracket endpoints; level indices jj and kk; modulation_symbol ("positive"
-    or "negative"); temperature (K); optional endpoint residuals.
+    or "negative"); temperature (K); optional endpoint residuals; whether the
+    microwave field is parallel to the static field.
 
     Returns: (field, jj, kk, intensity), or None when the transition
     probability is zero.
@@ -198,15 +205,17 @@ def find_root_Bmod(spin, mwFreq, Bmod, field_left, field_right, jj, kk,
         spin, mwFreq,
         lambda x: spin.modulate_B(x, Bmod, modulation_symbol),
         field_left, field_right, jj, kk, Temperature, fa, fb, xtol=0.05,
+        parallel=parallel,
     )
 
 
 def find_root_param(spin, mwFreq, field_left, field_right, jj, kk,
-                    modulation_symbol, Temperature, fa=None, fb=None):
+                    modulation_symbol, Temperature, fa=None, fb=None, parallel=False):
     """
     Inputs: Spin object; microwave frequency (MHz); bracket endpoints; level
     indices jj and kk; modulation_symbol ("positive" or "negative");
-    temperature (K); optional endpoint residuals.
+    temperature (K); optional endpoint residuals; whether the microwave field
+    is parallel to the static field.
 
     Returns: (field, jj, kk, intensity), or None when the transition
     probability is zero.
@@ -217,4 +226,5 @@ def find_root_param(spin, mwFreq, field_left, field_right, jj, kk,
         spin, mwFreq,
         lambda x: spin.modulate_param(x, modulation_symbol),
         field_left, field_right, jj, kk, Temperature, fa, fb, xtol=0.01,
+        parallel=parallel,
     )

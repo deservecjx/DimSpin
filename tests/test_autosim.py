@@ -259,3 +259,27 @@ def test_autosim_show_runs_for_all_samples() -> None:
         spectrum = autosim(make_spin(), spec, show=True, parallel=False)
         assert np.all(np.isfinite(spectrum))
         plt.close('all')
+
+
+def test_parallel_mode_is_forbidden_for_a_pure_doublet() -> None:
+    spin = Spin(1/2, 0)
+    spin.g = [2.0, 2.1, 2.2]
+    spin.tensor_orientation = [0.3, 0.4, 0.5]
+    spec = make_spec('Adaptive_Grid_Method', parallel=True)
+    spec.fieldrange = [3000.0, 4000.0]
+
+    spectrum = autosim(spin, spec, show=False, parallel=False)
+    assert np.abs(spectrum).max() < 1e-20
+
+
+def test_parallel_mode_observes_a_delta_m_zero_transition() -> None:
+    spin = Spin(1, 0)
+    spin.g = 2.0
+    spin.D = 300.0
+    spin.E = 30.0
+    spin.tensor_orientation = [0.3, 0.4, 0.5]
+    spec = make_spec('Adaptive_Grid_Method', parallel=True)
+    spec.fieldrange = [3000.0, 4000.0]
+
+    spectrum = autosim(spin, spec, show=False, parallel=False)
+    assert np.abs(spectrum).max() > 0.0

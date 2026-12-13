@@ -157,7 +157,8 @@ def _backfill(H0, H1, mwfreq, spin, spec, roots, tol_freq=0.5):
         eigvals, eigvecs = np.linalg.eigh(H0 + B * H1)
         if abs(abs(eigvals[v] - eigvals[u]) - mwfreq) > tol_freq:
             continue
-        p = transition_probability(spin.S, spin.I, spin.g1, eigvecs, u, v)
+        p = transition_probability(spin.S, spin.I, spin.g1, eigvecs, u, v,
+                                   parallel=getattr(spec, 'parallel', False))
         if p > 0.0:
             pd = population_difference(eigvals, u, v, spec.Temperature)
             transitions.append((B, u, v, p * pd))
@@ -190,23 +191,30 @@ def _spline_roots(segments, mwfreq, pairs):
 
 
 def adaptive_grid_method(spin, spec, modulation_symbol, tol=0.1, max_depth=20,
-                         tol_freq=0.5):
+                         tol_freq=None, min_width=None):
     """
     Inputs: Spin and Spec objects; modulation_symbol ("positive" or
     "negative"); spline tolerance (MHz); maximum subdivision depth; gap
-    tolerance for the intensity backfill (MHz).
+    tolerance for the intensity backfill (MHz); smallest field segment (G).
 
     Returns: transitions (field, u, v, intensity), with intensity equal to the
     transition probability times the population difference.
 
     Notes: all resonating level pairs are used, without a high-field label
     selection, so forbidden and level-crossing transitions are included.
+    ``tol_freq`` and ``min_width`` default to ``Spec.tol_freq`` and
+    ``Spec.min_width``. A smaller ``min_width`` resolves the gap jump at an
+    avoided crossing more finely, at the cost of more segments.
     """
+    if tol_freq is None:
+        tol_freq = getattr(spec, 'tol_freq', 0.5)
+    if min_width is None:
+        min_width = getattr(spec, 'min_width', 1.0)
     from .Eigenfield_Method import _build_H0_H1
     H0, H1 = _build_H0_H1(spin, spec, modulation_symbol)
 
     segments = _adaptive_level_diagram(H0, H1, spec.fieldrange[0], spec.fieldrange[-1],
-                                       tol=tol, max_depth=max_depth)
+                                       tol=tol, max_depth=max_depth, min_width=min_width)
     pairs = _resonating_pairs(segments, spec.mwfreq, H0.shape[0])
     roots = _dedup_roots(_spline_roots(segments, spec.mwfreq, pairs))
     return _backfill(H0, H1, spec.mwfreq, spin, spec, roots, tol_freq=tol_freq)

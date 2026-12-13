@@ -54,6 +54,17 @@ def test_transition_probability_for_spin_half() -> None:
     assert np.isclose(transition_probability(1/2, 0, spin.g1, eigvecs, 0, 0), 0.0)
 
 
+def test_parallel_mode_uses_the_sz_coupling() -> None:
+    spin = ToySpin(1/2, 0, G_ISO * np.eye(3))
+    spin.modulate_B(3500.0, 0.0)
+    _, eigvecs = np.linalg.eigh(spin.H_total)
+    perpendicular = transition_probability(1/2, 0, spin.g1, eigvecs, 0, 1)
+    parallel = transition_probability(1/2, 0, spin.g1, eigvecs, 0, 1, parallel=True)
+
+    assert np.isclose(perpendicular, (G_ISO / 2) ** 2)
+    assert parallel == 0.0
+
+
 def test_population_difference_is_antisymmetric_and_small() -> None:
     eigvals = np.array([0.0, 2.0, 5.0, 9.0])
     ground = population_difference(eigvals, 0, 1, 300.0)

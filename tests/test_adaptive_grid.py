@@ -1,9 +1,11 @@
 """Tests for the adaptive-grid method and the eigenfield reference."""
 
 import numpy as np
+import pytest
 from toy_spin import G_ISO, ToySpin, make_spec
 
 from dimspin.Adaptive_Grid_Method import _cubic_roots_t, _dedup_roots, adaptive_grid_method
+from dimspin.Class_Spec import Spec
 from dimspin.Eigenfield_Method import _build_H0_H1, eigenfield_method
 from dimspin.High_Field_Method import high_field_method
 from dimspin.Team_Zeeman import MU_B_H
@@ -116,3 +118,60 @@ def test_truncate_observable_keeps_allowed_and_strong_forbidden() -> None:
 def test_truncate_observable_handles_empty_and_zero_intensity() -> None:
     assert truncate_observable([], 1) == []
     assert truncate_observable([(1.0, 0, 1, 0.0)], 1) == []
+
+
+def make_valid_spec():
+    spec = Spec()
+    spec.method = 'Adaptive_Grid_Method'
+    spec.sample = 'Crystal_Oneside'
+    spec.modtype = 'Bmod'
+    spec.Bmod = 1.0
+    spec.mwfreq = 9800.0
+    spec.fieldrange = [3000.0, 4000.0]
+    spec.specpoints = 100
+    spec.lw_lorentzian = 2.0
+    spec.lw_gaussian = 1.0
+    spec.Temperature = 300.0
+    return spec
+
+
+def test_adaptive_grid_settings_defaults_and_validation() -> None:
+    spec = make_valid_spec()
+    assert spec.tol_freq == 0.5
+    assert spec.min_width == 1.0
+
+    for name, value in [('tol_freq', 0.0), ('tol_freq', -1.0),
+                        ('min_width', 0.0), ('min_width', -0.5)]:
+        bad = make_valid_spec()
+        setattr(bad, name, value)
+        with pytest.raises(ValueError):
+            bad.check_simpara()
+
+
+def test_adaptive_grid_uses_spec_settings(monkeypatch) -> None:
+    import dimspin.Adaptive_Grid_Method as agm
+
+    seen = {}
+    original_diagram = agm._adaptive_level_diagram
+    original_backfill = agm._backfill
+
+    def diagram_spy(*args, **kwargs):
+        seen['min_width'] = kwargs.get('min_width')
+        return original_diagram(*args, **kwargs)
+
+    def backfill_spy(*args, **kwargs):
+        seen['tol_freq'] = kwargs.get('tol_freq')
+        return original_backfill(*args, **kwargs)
+
+    monkeypatch.setattr(agm, '_adaptive_level_diagram', diagram_spy)
+    monkeypatch.setattr(agm, '_backfill', backfill_spy)
+
+    spin = ToySpin(1/2, 0, ISO)
+    spec = make_spec('Bmod', tol_freq=0.7, min_width=0.05)
+    agm.adaptive_grid_method(spin, spec, 'positive')
+    assert seen['tol_freq'] == 0.7
+    assert seen['min_width'] == 0.05
+
+    agm.adaptive_grid_method(spin, spec, 'positive', tol_freq=0.2, min_width=0.3)
+    assert seen['tol_freq'] == 0.2
+    assert seen['min_width'] == 0.3
