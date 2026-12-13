@@ -4,6 +4,34 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- `Spin.dB2`, `Spin.dB4` and `Spin.dB6`, parameter-modulation amplitudes for
+  the high-order zero-field splitting terms.
+- `Spec.tol_freq` and `Spec.min_width`, which tune the adaptive-grid search
+  for sharp transitions such as clock transitions near avoided crossings.
+- `Spec.parallel` for parallel-mode EPR, with the microwave field along the
+  static field.
+- `plot_energy_levels` returns the energy-level array and accepts
+  `show=False`.
+- Published examples for [Mn(Me6tren)Cl]ClO4, CaWO4:Ce/Er/Nd/Yb, ZnO:Mn and
+  HoW10, grouped into main-text cases and independent validation.
+
+### Changed
+
+- `B2`, `B4` and `B6` are ordered by decreasing `q = +k, ..., -k`, matching
+  the EasySpin convention.
+- The electron Zeeman parameter is called the g matrix, and
+  `Tensor.gtensor` is renamed `Tensor.gmatrix`.
+
+### Fixed
+
+- The rank-6 Stevens operators for `q = +/-1` and `q = +/-2` now match
+  EasySpin.
+- The ZnO:Mn MFM example uses the negative axial D.
+
 ## [0.1.1] - 2026-11-23
 
 ### Added
