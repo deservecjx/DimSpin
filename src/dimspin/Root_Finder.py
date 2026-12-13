@@ -14,7 +14,7 @@ from .Spin_Operators import Sx_get, Sy_get, Sz_get
 
 def transition_probability(S, I, g, eigvecs, jj, kk, parallel=False):
     """
-    Inputs: electron and nuclear spins; 3x3 g tensor; eigenvectors at the
+    Inputs: electron and nuclear spins; 3x3 g matrix; eigenvectors at the
     resonance field; level indices jj and kk; whether the microwave field is
     parallel to the static field.
 

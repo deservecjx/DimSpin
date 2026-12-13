@@ -2,11 +2,11 @@
 
 import numpy as np
 
-from dimspin.Tensor import Atensor, Dtensor, Tijk2Txyz, gtensor, unpack_tensor_3x5, unpack_tensor_3x6
+from dimspin.Tensor import Atensor, Dtensor, Tijk2Txyz, gmatrix, unpack_tensor_3x5, unpack_tensor_3x6
 
 
-def test_gtensor() -> None:
-    assert np.allclose(gtensor(2.0, 2.1, 1.9), np.diag([2.0, 2.1, 1.9]))
+def test_gmatrix() -> None:
+    assert np.allclose(gmatrix(2.0, 2.1, 1.9), np.diag([2.0, 2.1, 1.9]))
 
 
 def test_dtensor_is_traceless_and_has_expected_eigenvalues() -> None:

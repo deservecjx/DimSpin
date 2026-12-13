@@ -12,7 +12,7 @@ from .Steven_Operator import stev_op
 def B_arrays_to_dict(B2=None, B4=None, B6=None):
     """
     Inputs: optional B2, B4, B6 arrays with 2k+1 entries each, ordered by
-    q = -k ... k.
+    decreasing q = +k ... -k, as in EasySpin.
 
     Returns: a {(k, q): B_k^q} dict holding only the nonzero coefficients; an
     array of the wrong length raises ValueError.
@@ -23,9 +23,9 @@ def B_arrays_to_dict(B2=None, B4=None, B6=None):
             continue
         Bk = np.asarray(Bk, dtype=float).reshape(-1)
         if Bk.size != 2 * k + 1:
-            raise ValueError(f"B{k} must contain exactly {2 * k + 1} elements (q = -{k} ... {k}).")
+            raise ValueError(f"B{k} must contain exactly {2 * k + 1} elements (q = +{k} ... -{k}).")
         for i, value in enumerate(Bk):
-            q = i - k
+            q = k - i
             if value != 0:
                 B[(k, q)] = float(value)
     return B

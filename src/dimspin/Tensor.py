@@ -1,10 +1,10 @@
-"""Construct g, D, A and spin-electric coupling tensors."""
+"""Construct the g matrix and the D, A and spin-electric coupling tensors."""
 
 import numpy as np
 
 
-def gtensor(gx, gy, gz):
-    """Return the diagonal g tensor."""
+def gmatrix(gx, gy, gz):
+    """Return the diagonal g matrix."""
     return np.array([[gx, 0, 0],
                      [0, gy, 0],
                      [0, 0, gz]])

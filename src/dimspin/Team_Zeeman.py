@@ -8,7 +8,7 @@ MU_B_H = 1.399624493607271
 
 def H_Zeeman(Bz, g, S, I):
     """
-    Inputs: field Bz (G), 3x3 g tensor, electron spin S, nuclear spin I.
+    Inputs: field Bz (G), 3x3 g matrix, electron spin S, nuclear spin I.
 
     Returns: the electron Zeeman Hamiltonian for a field along z.
 

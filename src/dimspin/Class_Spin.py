@@ -202,21 +202,21 @@ class Spin:
         self.B4 = np.asarray(self.B4, dtype=float)
         self.B6 = np.asarray(self.B6, dtype=float)
         if self.B2.size != 5:
-            raise ValueError("B2 must contain exactly 5 elements (q = -2 ... 2).")
+            raise ValueError("B2 must contain exactly 5 elements (q = +2 ... -2).")
         if self.B4.size != 9:
-            raise ValueError("B4 must contain exactly 9 elements (q = -4 ... 4).")
+            raise ValueError("B4 must contain exactly 9 elements (q = +4 ... -4).")
         if self.B6.size != 13:
-            raise ValueError("B6 must contain exactly 13 elements (q = -6 ... 6).")
+            raise ValueError("B6 must contain exactly 13 elements (q = +6 ... -6).")
 
         self.dB2 = np.asarray(self.dB2, dtype=float)
         self.dB4 = np.asarray(self.dB4, dtype=float)
         self.dB6 = np.asarray(self.dB6, dtype=float)
         if self.dB2.size != 5:
-            raise ValueError("dB2 must contain exactly 5 elements (q = -2 ... 2).")
+            raise ValueError("dB2 must contain exactly 5 elements (q = +2 ... -2).")
         if self.dB4.size != 9:
-            raise ValueError("dB4 must contain exactly 9 elements (q = -4 ... 4).")
+            raise ValueError("dB4 must contain exactly 9 elements (q = +4 ... -4).")
         if self.dB6.size != 13:
-            raise ValueError("dB6 must contain exactly 13 elements (q = -6 ... 6).")
+            raise ValueError("dB6 must contain exactly 13 elements (q = +6 ... -6).")
 
         self.g = _as_matrix(self.g, 'g', allow_scalar=True,
                             scalar_factory=lambda x: x * np.eye(3),
@@ -272,8 +272,8 @@ class Spin:
             conflicts = []
             if self.B2[2] != 0:
                 conflicts.append('B2[2] (B2^0)')
-            if self.B2[4] != 0:
-                conflicts.append('B2[4] (B2^2)')
+            if self.B2[0] != 0:
+                conflicts.append('B2[0] (B2^2)')
             if conflicts:
                 raise ValueError('B2^0/B2^2 are equivalent to the D tensor, and cannot be '
                                  'defined together with a non-zero D: ' + ', '.join(conflicts) + '.')
@@ -309,8 +309,8 @@ class Spin:
             conflicts = []
             if self.dB2[2] != 0:
                 conflicts.append('dB2[2] (dB2^0)')
-            if self.dB2[4] != 0:
-                conflicts.append('dB2[4] (dB2^2)')
+            if self.dB2[0] != 0:
+                conflicts.append('dB2[0] (dB2^2)')
             if conflicts:
                 raise ValueError('dB2^0/dB2^2 are equivalent to the Delta D tensor, and cannot '
                                  'be defined together with a non-zero Delta D: '

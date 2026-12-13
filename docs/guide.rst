@@ -58,11 +58,11 @@ fractions; a decimal value must be an exact half-integer.
 ``I``
    Nuclear spin. ``I = 0`` means no hyperfine coupling.
 
-Magnetic tensors
-~~~~~~~~~~~~~~~~
+Magnetic parameters
+~~~~~~~~~~~~~~~~~~~
 
 ``g``
-   Electron Zeeman tensor. Accepts a scalar (isotropic), a 3-vector (the
+   Electron Zeeman matrix. Accepts a scalar (isotropic), a 3-vector (the
    diagonal) or a full 3x3 matrix.
 ``D``
    Zero-field splitting tensor. Accepts a scalar (axial ``D`` with ``E = 0``),
@@ -77,17 +77,18 @@ Parameter-modulation amplitudes
 
 ``dg``, ``dD``, ``dA``
    Changes of ``g``, ``D`` and ``A`` used by parameter modulation, in the same
-   input forms as the tensors themselves. They only contribute when
+   input forms as the parameters themselves. They only contribute when
    ``Spec.modtype`` is ``"param"``, used, for example, when the perturbation
    keeps a fixed orientation relative to the crystal. Their orientation is
    set by ``delta_orientation``.
 ``dB2``, ``dB4``, ``dB6``
    Changes of the high-order coefficients ``B2``, ``B4`` and ``B6`` used by
    parameter modulation, with the same 5, 9 and 13 entries ordered by
-   :math:`q = -k, \ldots, k`. Unlike dg/dD/dA they stay in the frame of
-   ``B2``/``B4``/``B6``, set by ``tensor_orientation``. The entries
-   ``dB2[2]`` and ``dB2[4]`` correspond to :math:`B_2^0` and :math:`B_2^2`
-   and cannot be given together with a nonzero ``dD``.
+   decreasing :math:`q = +k, \ldots, -k` (the EasySpin convention). Unlike
+   dg/dD/dA they stay in the frame of ``B2``/``B4``/``B6``, set by
+   ``tensor_orientation``. The entries ``dB2[2]`` and ``dB2[0]`` correspond
+   to :math:`B_2^0` and :math:`B_2^2` and cannot be given together with a
+   nonzero ``dD``.
 
 Spin-electric coupling tensors
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -107,10 +108,14 @@ High-order zero-field splitting coefficients
 
 ``B2``, ``B4``, ``B6``
    Coefficients :math:`B_k^q` of the extended Stevens operators, in MHz,
-   with 5, 9 and 13 entries ordered by :math:`q = -k, \ldots, k`. The entries
-   ``B2[2]`` and ``B2[4]`` correspond to :math:`B_2^0` and :math:`B_2^2`,
-   which duplicate the ``D`` tensor and cannot be given together with a
-   nonzero ``D``. Terms with :math:`k > 2S` are zero.
+   with 5, 9 and 13 entries ordered by decreasing
+   :math:`q = +k, \ldots, -k`. This is the same order as EasySpin, so
+   coefficients can be copied from an EasySpin script or from a table using
+   that convention; :math:`B_k^0` is the middle entry, :math:`B_k^{+k}` the
+   first and :math:`B_k^{-k}` the last. The entries ``B2[2]`` and ``B2[0]``
+   correspond to :math:`B_2^0` and :math:`B_2^2`, which duplicate the ``D``
+   tensor and cannot be given together with a nonzero ``D``. Terms with
+   :math:`k > 2S` are zero.
 
 Tensor orientations
 ~~~~~~~~~~~~~~~~~~~

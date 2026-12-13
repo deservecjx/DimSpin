@@ -122,6 +122,13 @@ def test_b2_length_and_d_conflict_are_rejected() -> None:
     with pytest.raises(ValueError):
         spin.identity_tensor()
 
+    spin = quiet_spin(S=1, I=0)
+    spin.g = 2.0
+    spin.D = 30.0
+    spin.B2[0] = 1.0
+    with pytest.raises(ValueError):
+        spin.identity_tensor()
+
 
 def test_invalid_spin_quantum_numbers_are_rejected() -> None:
     with pytest.raises(ValueError):
@@ -284,6 +291,13 @@ def test_dd_and_db2_conflict_is_rejected() -> None:
     spin.g = 2.0
     spin.dD = 1.0
     spin.dB2[2] = 1.0
+    with pytest.raises(ValueError):
+        spin.identity_tensor()
+
+    spin = quiet_spin(S=1, I=0)
+    spin.g = 2.0
+    spin.dD = 1.0
+    spin.dB2[0] = 1.0
     with pytest.raises(ValueError):
         spin.identity_tensor()
 

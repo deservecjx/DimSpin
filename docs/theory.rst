@@ -81,9 +81,9 @@ the molecular orientation maps the molecular frame to the crystal frame, and
 the tensor orientation maps the tensor frame to the molecular frame. The
 molecular orientation is not a user-set frame: it is the identity in an
 ordinary calculation, and the space-group expansion fills it with the rotation
-of each inequivalent site. Euler angles use the zyz convention. Second-order
-tensors transform as :math:`R T R^{T}`; improper operations with determinant
--1 are accepted.
+of each inequivalent site. Euler angles use the zyz convention. The g matrix
+and the D and A tensors transform as :math:`R T R^{T}`; improper operations
+with determinant -1 are accepted.
 
 Resonance search
 ----------------
@@ -153,7 +153,7 @@ Limitations
 - A further resonance-search method, aimed at faster and more accurate root
   finding, is under development; it is still being tested and is not part of
   this release.
-- The space-group expansion rotates the second-order tensors g, D and A only.
+- The space-group expansion rotates the g matrix and the D and A tensors only.
   The high-order zero-field splitting coefficients, the third-order T, R and F
   tensors and the modulation amplitudes dg, dD and dA are not rotated, so the
   expansion is only guaranteed to be correct for magnetic-field modulation of

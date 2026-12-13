@@ -10,7 +10,7 @@ def main():
     spin.g = [2.0, 2.0, 2.0]
     spin.B4 = np.zeros(9)
     spin.B4[4] = 12.0
-    spin.B4[8] = 3.0
+    spin.B4[0] = 3.0
 
     spec = Spec()
     spec.method = "Adaptive_Grid_Method"

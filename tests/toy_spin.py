@@ -68,7 +68,7 @@ class ToySpin:
         elif g.shape == (3,):
             self.g = np.diag(g)
         elif g.shape != (3, 3):
-            raise ValueError("g tensor must be a scalar, a 3-vector or a 3x3 matrix")
+            raise ValueError("g matrix must be a scalar, a 3-vector or a 3x3 matrix")
 
         D = np.asarray(self.D, dtype=float)
         if self.S == 1 / 2:

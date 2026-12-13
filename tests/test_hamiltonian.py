@@ -7,6 +7,7 @@ from dimspin.ETeam_Hyperfine import H_EMod_F
 from dimspin.ETeam_Zeeman import H_EMod_T
 from dimspin.ETeam_ZFS import H_EMod_R
 from dimspin.Rodrigues_Rotation import rotation_matrix
+from dimspin.Spin_Operators import Sx_get, Sy_get, Sz_get
 from dimspin.Steven_Operator import stev_op
 from dimspin.Team_Hyperfine import H_Hyperfine
 from dimspin.Team_Zeeman import MU_B_H, H_Zeeman
@@ -113,13 +114,38 @@ def test_stevens_commutator_with_sz() -> None:
             assert np.allclose(commutator, 1.0j * q * stev_op(k, -q, S))
 
 
+def test_stevens_rank_six_low_order_components_match_easyspin() -> None:
+    S = 3
+    s = S * (S + 1.0)
+    sz = Sz_get(S, 0)
+    sp = Sx_get(S, 0) + 1j * Sy_get(S, 0)
+    sm = Sx_get(S, 0) - 1j * Sy_get(S, 0)
+    eye = np.eye(2 * S + 1)
+    a1 = 33 * sz**5 - (30 * s - 15) * sz**3 + (5 * s**2 - 10 * s + 12) * sz
+    a2 = 33 * sz**4 - (18 * s + 123) * sz**2 + (s**2 + 10 * s + 102) * eye
+    for q, a in ((1, a1), (2, a2)):
+        cosine = np.linalg.matrix_power(sp, q) + np.linalg.matrix_power(sm, q)
+        sine = np.linalg.matrix_power(sp, q) - np.linalg.matrix_power(sm, q)
+        assert np.allclose(stev_op(6, q, S), (a @ cosine + cosine @ a) / 4)
+        assert np.allclose(stev_op(6, -q, S), (a @ sine + sine @ a) / (4j))
+
+
 def test_b_arrays_to_dict_maps_orders() -> None:
     B = B_arrays_to_dict(B2=[0.0, 0.0, 1.0, 2.0, 0.0], B4=np.arange(9))
     assert B[(2, 0)] == 1.0
-    assert B[(2, 1)] == 2.0
-    assert (2, 2) not in B
-    assert (4, -4) not in B
-    assert B[(4, 4)] == 8.0
+    assert B[(2, -1)] == 2.0
+    assert (2, 1) not in B
+    assert (4, 4) not in B
+    assert B[(4, 0)] == 4.0
+    assert B[(4, -4)] == 8.0
+
+
+def test_b_array_ordering_matches_easyspin() -> None:
+    S = 3
+    first = B_arrays_to_dict(B4=[2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    last = B_arrays_to_dict(B4=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0])
+    assert np.allclose(H_ZFS_HighOrder(first, S, 0), 2.0 * stev_op(4, 4, S))
+    assert np.allclose(H_ZFS_HighOrder(last, S, 0), 2.0 * stev_op(4, -4, S))
 
 
 def test_b_arrays_to_dict_rejects_wrong_length() -> None:
@@ -129,7 +155,7 @@ def test_b_arrays_to_dict_rejects_wrong_length() -> None:
 
 def test_high_order_matches_d_tensor() -> None:
     D, E, S = 30.0, 5.0, 2
-    B = B_arrays_to_dict(B2=[0.0, 0.0, D / 3, 0.0, E])
+    B = B_arrays_to_dict(B2=[E, 0.0, D / 3, 0.0, 0.0])
     tensor = np.diag([-D / 3 + E, -D / 3 - E, 2 * D / 3])
     assert np.allclose(H_ZFS_HighOrder(B, S, 0), H_ZFS(tensor, S, 0))
 

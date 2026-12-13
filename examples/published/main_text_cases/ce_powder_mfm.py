@@ -1,6 +1,6 @@
 """Powder MFM spectrum of the Ce(III) complex [NEt4][Ce{Pt(SAc)4}2].
 
-The strongly anisotropic g tensor (2.485, 2.485, 0.695) spreads the powder
+The strongly anisotropic g matrix (2.485, 2.485, 0.695) spreads the powder
 pattern over a wide field range at 5 K. Parameters follow Song et al.,
 Angew. Chem. Int. Ed. 2025, 64, e202513081 (doi:10.1002/anie.202513081).
 """

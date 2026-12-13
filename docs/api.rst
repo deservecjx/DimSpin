@@ -63,7 +63,7 @@ Electric-field modulation
 Tensors and rotations
 ---------------------
 
-.. autofunction:: dimspin.Tensor.gtensor
+.. autofunction:: dimspin.Tensor.gmatrix
 
 .. autofunction:: dimspin.Tensor.Dtensor
 
