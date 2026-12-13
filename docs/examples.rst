@@ -87,30 +87,113 @@ Electric tensor orientation
 
 Published cases
 ---------------
+The scripts below are based on parameter sets and experimental conditions
+reported in published work. They are grouped by their role in the paper.
+Main-text cases are analysed in detail in the main text. Independent
+validation cases start from the published spin Hamiltonian and extend the
+analysis, most often by predicting the EFM spectrum; they therefore test the
+code on systems studied by other groups rather than merely reproducing the
+original figures.
 
-The scripts below reproduce simulations from published work; the parameters
-are taken from the cited articles.
+Main-text cases
+~~~~~~~~~~~~~~~
+
+aCo with dg modulation
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/main_text_cases/aco_gmod.py
+   :language: python
+
+aCo with dA modulation
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/main_text_cases/aco_amod.py
+   :language: python
 
 TMCM-Mn with magnetic-field modulation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. literalinclude:: ../examples/published/tmcm_mn_mfm.py
+.. literalinclude:: ../examples/published/main_text_cases/tmcm_mn_mfm.py
    :language: python
 
 TMCM-Mn with parameter modulation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. literalinclude:: ../examples/published/tmcm_mn_efm.py
+.. literalinclude:: ../examples/published/main_text_cases/tmcm_mn_efm.py
    :language: python
 
 Ce(III) powder with magnetic-field modulation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. literalinclude:: ../examples/published/ce_powder_mfm.py
+.. literalinclude:: ../examples/published/main_text_cases/ce_powder_mfm.py
    :language: python
 
 Ce(III) powder with electric-field modulation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. literalinclude:: ../examples/published/ce_powder_efm.py
+.. literalinclude:: ../examples/published/main_text_cases/ce_powder_efm.py
    :language: python
+
+Independent validation
+~~~~~~~~~~~~~~~~~~~~~~
+
+Mn(Me6tren)Cl powder with magnetic-field modulation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/mn_me6tren_powder.py
+   :language: python
+
+Mn(Me6tren)Cl single crystal with electric-field modulation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/mn_me6tren_sec.py
+   :language: python
+
+CaWO4:Ce with electric-field modulation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/cawo4_ce_efm.py
+   :language: python
+
+CaWO4:Er with electric-field modulation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/cawo4_er_efm.py
+   :language: python
+
+CaWO4:Nd with electric-field modulation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/cawo4_nd_efm.py
+   :language: python
+
+CaWO4:Yb with electric-field modulation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/cawo4_yb_efm.py
+   :language: python
+
+ZnO:Mn with magnetic-field modulation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/zno_mn_mfm.py
+   :language: python
+
+ZnO:Mn with EFM prediction and SEC analysis
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/zno_mn_sec_analysis.py
+   :language: python
+
+HoW10 clock transitions with magnetic-field modulation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/how10_mfm.py
+   :language: python
+
+HoW10 EFM: one molecule versus two inversion-related molecules
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. literalinclude:: ../examples/published/independent_validation/how10_efm.py
+   :language: python
+
