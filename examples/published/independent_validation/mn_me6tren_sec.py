@@ -27,7 +27,7 @@ spin.R = [[0,0.42e-6,0.42e-6,0.42e-6,-0.42e-6],
           [0.42e-6,0,0,0,0]]
 
 spec = Spec()
-spec.method = "High_Field_Method"
+spec.method = "Adaptive_Grid_Method"
 spec.sample = "Crystal_Oneside"
 spec.modtype = "Emod"
 

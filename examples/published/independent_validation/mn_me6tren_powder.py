@@ -16,7 +16,7 @@ spin.A = 218
 spin.D = [-5036.5,0]
 
 spec = Spec()
-spec.method = "High_Field_Method"
+spec.method = "Adaptive_Grid_Method"
 spec.sample = 'Powder'
 spec.modtype = "Bmod"
 spec.Bmod = 1
