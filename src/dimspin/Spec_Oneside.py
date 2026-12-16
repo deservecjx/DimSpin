@@ -14,7 +14,9 @@ def spec_transitions(spin, spec):
 
     Notes: intensities carry the modulation sign, so one broadening step on
     the combined arrays gives the difference spectrum (positive minus
-    negative modulation). Powder mode accumulates these transitions over all
+    negative modulation). The frequency-to-field factor is applied here,
+    after ``truncate_observable``, so transition selection still uses the raw
+    intensity. Powder mode accumulates these transitions over all
     orientations and broadens once. ``num_allowed = 2 S (2 I + 1)`` is the
     number of allowed transitions (2 S spin steps times 2 I + 1 nuclear
     states), not the number of level pairs; truncate_observable always keeps
@@ -29,7 +31,9 @@ def spec_transitions(spin, spec):
 
     def _collect(transitions, sign):
         positions.extend(float(t[0]) for t in transitions)
-        intensities.extend(sign * float(t[3]) for t in transitions)
+        for t in transitions:
+            factor = float(t[4]) if len(t) > 4 else 1.0
+            intensities.append(sign * float(t[3]) * factor)
 
     if spec.method == 'High_Field_Method':
         from .High_Field_Method import high_field_method

@@ -148,6 +148,7 @@ class Spin:
         self.H_T_grad = None
         self.H_dg_grad = None
         self.H_delta_const = None
+        self.H_B_grad = None
 
         self.tensor_orientation = None
         self.Etensor_orientation = None
@@ -417,6 +418,7 @@ class Spin:
         else:
             raise ValueError('An unknown error has occurred. The modulated magnetic field '
                              'is neither positive nor negative.')
+        self.H_B_grad = self.H_g_grad
 
     def modulate_param(self, Bz, modulation_symbol='positive'):
         """
@@ -436,6 +438,7 @@ class Spin:
             raise ValueError('An unknown error has occurred. The modulated parameter is neither positive nor negative.')
         self.H_total = (self.H_initial + sign * self.H_delta_const
                         + Bz * self.H_g_grad + sign * Bz * self.H_dg_grad)
+        self.H_B_grad = self.H_g_grad + sign * self.H_dg_grad
 
     def update_Etensor(self, E):
         """
@@ -503,9 +506,11 @@ class Spin:
         if modulation_symbol == 'negative':
             self.H_total = (self.H_initial - self.H_Einitial
                             + Bz * self.H_g_grad - Bz * self.H_T_grad)
+            self.H_B_grad = self.H_g_grad - self.H_T_grad
         elif modulation_symbol == 'positive':
             self.H_total = (self.H_initial + self.H_Einitial
                             + Bz * self.H_g_grad + Bz * self.H_T_grad)
+            self.H_B_grad = self.H_g_grad + self.H_T_grad
         else:
             raise ValueError('An unknown error has occurred. The modulated electric field '
                              'is neither positive nor negative.')

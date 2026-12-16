@@ -127,6 +127,23 @@ True`` the microwave field is along the static field instead, and the
 coupling becomes :math:`H_1 = \sum_j g_{zj} S_j`, so the observed transitions
 are the :math:`\Delta m_S = 0` ones allowed by state mixing.
 
+DimSpin provides an optional generalized frequency-to-field conversion factor
+(freq2field). With ``Spec.freq2field = True`` (default), each transition
+intensity is multiplied, after the observable transitions are selected, by
+
+.. math::
+
+   \frac{1}{g} = \frac{\mu_B/h}
+     {\left|\langle v|\partial H/\partial B|v\rangle
+          -\langle u|\partial H/\partial B|u\rangle\right|},
+
+which is the field-sweep (Aasa-Vänngård) 1/g factor in its generalized form.
+Transitions with a near-zero slope, such as clock transitions or level
+anticrossings, are skipped with a ``RuntimeWarning``; set ``freq2field =
+False`` to obtain frequency-domain intensities. When either level is
+degenerate, the Hellmann-Feynman expression is replaced by a central
+finite difference of the eigenvalue gap.
+
 The search is run twice, once for each modulation sign: magnetic-field
 modulation shifts the swept field by :math:`\pm B_\mathrm{mod}`, electric-field
 modulation changes the sign of the T, R and F contributions, and parameter

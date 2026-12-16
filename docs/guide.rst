@@ -164,6 +164,17 @@ Resonance search
    puts it along the static field (parallel mode), so the transition operator
    becomes :math:`S_z` and the observed transitions are the
    :math:`\Delta m_S = 0` ones allowed by state mixing.
+``freq2field``
+   ``True`` (default) or ``False``. DimSpin provides an optional generalized
+   frequency-to-field conversion factor (freq2field). When it is enabled, each
+   transition intensity is multiplied by
+   :math:`1/g = (\mu_B/h)/|\langle v|\partial H/\partial B|v\rangle
+   -\langle u|\partial H/\partial B|u\rangle|` after the observable
+   transitions have been selected; this is the field-sweep (Aasa-Vänngård)
+   1/g factor in its generalized form. Transitions whose dimensionless slope
+   satisfies :math:`|g| < 10^{-3}`, such as clock transitions or level
+   anticrossings, are skipped with a ``RuntimeWarning``. Set to ``False`` to
+   obtain frequency-domain intensities.
 
 Sample mode
 ~~~~~~~~~~~

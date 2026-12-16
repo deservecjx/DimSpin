@@ -144,24 +144,33 @@ def _backfill(H0, H1, mwfreq, spin, spec, roots, tol_freq=0.5):
     Inputs: Hamiltonian constants; microwave frequency (MHz); Spin and Spec
     objects; roots as (field, u, v); gap tolerance (MHz).
 
-    Returns: transitions (field, u, v, intensity) with intensity equal to the
-    transition probability times the population difference.
+    Returns: transitions (field, u, v, intensity, factor), with intensity equal
+    to the transition probability times the population difference and factor
+    the generalized frequency-to-field conversion factor (1.0 when
+    ``Spec.freq2field`` is False).
 
     Notes: each root field is diagonalized once. A root whose actual gap
     differs from ``mwfreq`` by more than ``tol_freq`` is discarded; this only
     happens when the pair indices are misassigned at a level crossing.
     """
-    from .Root_Finder import population_difference, transition_probability
+    from .Root_Finder import freq2field_factor, population_difference, transition_probability
+    freq2field = getattr(spec, 'freq2field', True)
     transitions = []
     for B, u, v in roots:
-        eigvals, eigvecs = np.linalg.eigh(H0 + B * H1)
+        H = H0 + B * H1
+        eigvals, eigvecs = np.linalg.eigh(H)
         if abs(abs(eigvals[v] - eigvals[u]) - mwfreq) > tol_freq:
             continue
         p = transition_probability(spin.S, spin.I, spin.g1, eigvecs, u, v,
                                    parallel=getattr(spec, 'parallel', False))
         if p > 0.0:
             pd = population_difference(eigvals, u, v, spec.Temperature)
-            transitions.append((B, u, v, p * pd))
+            factor = 1.0
+            if freq2field:
+                factor = freq2field_factor(eigvals, eigvecs, u, v, H, H1)
+                if factor is None:
+                    continue
+            transitions.append((B, u, v, p * pd, factor))
     return transitions
 
 
@@ -197,8 +206,10 @@ def adaptive_grid_method(spin, spec, modulation_symbol, tol=0.1, max_depth=20,
     "negative"); spline tolerance (MHz); maximum subdivision depth; gap
     tolerance for the intensity backfill (MHz); smallest field segment (G).
 
-    Returns: transitions (field, u, v, intensity), with intensity equal to the
-    transition probability times the population difference.
+    Returns: transitions (field, u, v, intensity, factor), with intensity equal
+    to the transition probability times the population difference and factor
+    the generalized frequency-to-field conversion factor (1.0 when
+    ``Spec.freq2field`` is False).
 
     Notes: all resonating level pairs are used, without a high-field label
     selection, so forbidden and level-crossing transitions are included.

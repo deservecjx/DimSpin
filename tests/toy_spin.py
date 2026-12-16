@@ -42,11 +42,13 @@ class ToySpin:
     def modulate_B(self, Bz, Bmod, symbol='positive'):
         sign = -1.0 if symbol == 'negative' else 1.0
         self.H_total = self.H_initial + (Bz + sign * Bmod) * self.H_g_grad
+        self.H_B_grad = self.H_g_grad
 
     def modulate_param(self, Bz, symbol='positive'):
         sign = -1.0 if symbol == 'negative' else 1.0
         self.H_total = (self.H_initial + sign * self.H_delta_const
                         + Bz * self.H_g_grad + sign * Bz * self.H_dg_grad)
+        self.H_B_grad = self.H_g_grad + sign * self.H_dg_grad
 
     def update_Etensor(self, E):
         Tx, Ty, Tz = self._E_tensors
@@ -59,6 +61,7 @@ class ToySpin:
         sign = -1.0 if symbol == 'negative' else 1.0
         self.H_total = (self.H_initial + sign * self.H_Einitial
                         + Bz * self.H_g_grad + sign * Bz * self.H_T_grad)
+        self.H_B_grad = self.H_g_grad + sign * self.H_T_grad
 
     def identity_tensor(self):
         """Normalize g, D and A to 3x3 as the real Spin does before expansion."""
@@ -91,6 +94,7 @@ class ToySpin:
 
 def make_spec(modtype, **overrides):
     params = dict(mwfreq=9800.0, fieldrange=np.array([3000.0, 4000.0]),
-                  modtype=modtype, Bmod=5.0, E1=None, Temperature=300.0)
+                  modtype=modtype, Bmod=5.0, E1=None, Temperature=300.0,
+                  freq2field=True)
     params.update(overrides)
     return SimpleNamespace(**params)

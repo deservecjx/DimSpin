@@ -22,6 +22,7 @@ class Spec:
 
         self.mwfreq = 9560.000
         self.parallel = False
+        self.freq2field = True
 
         self.lw = np.zeros(2)
         self.lw_lorentzian = 1
@@ -185,6 +186,9 @@ class Spec:
 
         if self.max_workers is not None:
             self.max_workers = _positive_int(self.max_workers, 'max_workers')
+
+        if not isinstance(self.freq2field, bool):
+            raise ValueError("'freq2field' must be True or False.")
 
         self.tol_freq = _positive_number(self.tol_freq, 'tol_freq')
         self.min_width = _positive_number(self.min_width, 'min_width')

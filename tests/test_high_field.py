@@ -6,7 +6,7 @@ from scipy.optimize import brentq
 from toy_spin import G_ISO, ToySpin, make_spec
 
 from dimspin.High_Field_Method import _select_transition_pairs, high_field_method
-from dimspin.Root_Finder import _brentq, population_difference, transition_probability
+from dimspin.Root_Finder import _brentq, freq2field_factor, population_difference, transition_probability
 from dimspin.Team_Zeeman import MU_B_H
 
 
@@ -17,10 +17,37 @@ def test_free_electron_resonance_field() -> None:
 
     expected = spec.mwfreq / (MU_B_H * G_ISO) - spec.Bmod
     assert len(transitions) == 1
-    field, jj, kk, intensity = transitions[0]
+    field, jj, kk, intensity, factor = transitions[0]
     assert (jj, kk) == (0, 1)
     assert np.isclose(field, expected, atol=1e-3)
     assert intensity > 0.0
+    assert np.isclose(factor, 1.0 / G_ISO)
+
+
+def test_freq2field_can_be_disabled() -> None:
+    spin = ToySpin(1/2, 0, G_ISO * np.eye(3))
+    spec = make_spec('Bmod', freq2field=False)
+    transitions = high_field_method(spin, spec, 'positive')
+    assert len(transitions) == 1
+    assert transitions[0][4] == 1.0
+
+
+def test_freq2field_factor_warns_and_skips_zero_slope() -> None:
+    eigvals = np.array([0.0, 100.0])
+    eigvecs = np.eye(2)
+    H = np.diag(eigvals)
+    H_grad = np.zeros((2, 2))
+    with pytest.warns(RuntimeWarning):
+        assert freq2field_factor(eigvals, eigvecs, 0, 1, H, H_grad) is None
+
+
+def test_freq2field_factor_handles_degenerate_states() -> None:
+    eigvals = np.array([0.0, 0.0, 100.0])
+    eigvecs = np.eye(3)
+    H = np.diag(eigvals)
+    H_grad = np.diag([2.0, 2.0, 0.5])
+    factor = freq2field_factor(eigvals, eigvecs, 0, 2, H, H_grad)
+    assert np.isclose(factor, MU_B_H / 1.5)
 
 
 def test_hyperfine_doublet_spacing() -> None:

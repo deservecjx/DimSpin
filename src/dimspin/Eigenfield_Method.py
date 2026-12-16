@@ -85,9 +85,11 @@ def eigenfield_method(spin, spec, modulation_symbol):
     Inputs: Spin and Spec objects; modulation_symbol ("positive" or
     "negative").
 
-    Returns: transitions (field, jj, kk, intensity) for every resonance in the
-    field window, with intensity equal to the transition probability times the
-    population difference.
+    Returns: transitions (field, jj, kk, intensity, factor) for every
+    resonance in the field range, with intensity equal to the transition
+    probability times the population difference and factor the generalized
+    frequency-to-field conversion factor (1.0 when ``Spec.freq2field`` is
+    False).
 
     Notes: the intensities are backfilled by diagonalizing H(B) once per
     resonance field, so they match the other methods. The field tolerance for
@@ -98,12 +100,14 @@ def eigenfield_method(spin, spec, modulation_symbol):
     fields = _resonance_fields(H0, H1, spec.mwfreq,
                                spec.fieldrange[0], spec.fieldrange[-1])
 
-    from .Root_Finder import population_difference, transition_probability
+    from .Root_Finder import freq2field_factor, population_difference, transition_probability
 
     tol_freq = 1e-2
+    freq2field = getattr(spec, 'freq2field', True)
     transitions = []
     for B in fields:
-        eigvals, eigvecs = np.linalg.eigh(H0 + B * H1)
+        H = H0 + B * H1
+        eigvals, eigvecs = np.linalg.eigh(H)
         for jj in range(spin.total_Level):
             for kk in range(jj + 1, spin.total_Level):
                 if abs(abs(eigvals[kk] - eigvals[jj]) - spec.mwfreq) > tol_freq:
@@ -112,5 +116,10 @@ def eigenfield_method(spin, spec, modulation_symbol):
                                            parallel=getattr(spec, 'parallel', False))
                 if p > 0.0:
                     pd = population_difference(eigvals, jj, kk, spec.Temperature)
-                    transitions.append((B, jj, kk, p * pd))
+                    factor = 1.0
+                    if freq2field:
+                        factor = freq2field_factor(eigvals, eigvecs, jj, kk, H, H1)
+                        if factor is None:
+                            continue
+                    transitions.append((B, jj, kk, p * pd, factor))
     return transitions

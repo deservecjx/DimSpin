@@ -78,7 +78,8 @@ def _find_transitions(spin, spec, field_left, field_right, eigvals1, eigvals2,
             transition = find_root(spin, spec.mwfreq, *root_args, field_left, field_right,
                                    jj, kk, modulation_symbol, spec.Temperature,
                                    fa=abs(left) - spec.mwfreq, fb=abs(right) - spec.mwfreq,
-                                   parallel=parallel)
+                                   parallel=parallel,
+                                   freq2field=getattr(spec, 'freq2field', True))
             if transition is not None:
                 transitions.append(transition)
     return transitions
@@ -89,7 +90,7 @@ def high_field_method(spin, spec, modulation_symbol):
     Inputs: Spin and Spec objects; modulation_symbol ("positive" or
     "negative").
 
-    Returns: a list of (field, jj, kk, intensity) transitions.
+    Returns: a list of (field, jj, kk, intensity, factor) transitions.
 
     Notes: pairs are selected from the microwave transition matrix at the
     high-field end; if fewer than 80% of them yield a root, all pairs are

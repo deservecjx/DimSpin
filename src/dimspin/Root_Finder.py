@@ -7,9 +7,17 @@ module is shared by the high-field, adaptive-grid and eigenfield methods.
 Energies are in MHz and fields in G.
 """
 
+import warnings
+
 import numpy as np
 
 from .Spin_Operators import Sx_get, Sy_get, Sz_get
+from .Team_Zeeman import MU_B_H
+
+# Smallest dimensionless effective slope for the frequency-to-field factor.
+FREQ2FIELD_MIN_G = 1e-3
+_DEGENERACY_TOL_MHZ = 1e-6
+_FD_STEP_G = 1e-3
 
 
 def transition_probability(S, I, g, eigvecs, jj, kk, parallel=False):
@@ -47,6 +55,52 @@ def population_difference(eigvals, jj, kk, Temperature):
     beta = h_per_mhz / (k_B * Temperature)
     factors = np.exp(-(np.asarray(eigvals, dtype=float) - np.min(eigvals)) * beta)
     return (factors[jj] - factors[kk]) / factors.sum()
+
+
+def _is_degenerate(eigvals, idx):
+    """Return whether level idx is degenerate with another level."""
+    for k, value in enumerate(eigvals):
+        if k != idx and abs(value - eigvals[idx]) < _DEGENERACY_TOL_MHZ:
+            return True
+    return False
+
+
+def freq2field_factor(eigvals, eigvecs, jj, kk, H, H_grad, min_g=FREQ2FIELD_MIN_G):
+    """
+    Inputs: eigenvalues and eigenvectors at the resonance field (MHz); level
+    indices jj and kk; Hamiltonian (MHz) and its field derivative dH/dB (MHz/G);
+    minimum dimensionless effective slope.
+
+    Returns: the generalized frequency-to-field factor 1/g, or None when the
+    transition should be skipped.
+
+    Notes: g is the dimensionless generalized Aasa-Vanngard slope
+    |<kk|dH/dB|kk> - <jj|dH/dB|jj>| / (mu_B/h). When either level is
+    degenerate, the Hellmann-Feynman theorem does not apply and a central
+    finite difference of the eigenvalue gap is used instead. Below ``min_g``
+    a RuntimeWarning is issued and None is returned.
+    """
+    if _is_degenerate(eigvals, jj) or _is_degenerate(eigvals, kk):
+        shift = _FD_STEP_G * H_grad
+        e_plus = np.linalg.eigvalsh(H + shift)
+        e_minus = np.linalg.eigvalsh(H - shift)
+        slope = ((e_plus[kk] - e_plus[jj]) - (e_minus[kk] - e_minus[jj])) / (2.0 * _FD_STEP_G)
+    else:
+        vu = eigvecs[:, kk]
+        vj = eigvecs[:, jj]
+        slope = np.real(np.vdot(vu, H_grad @ vu) - np.vdot(vj, H_grad @ vj))
+    effective_g = abs(slope) / MU_B_H
+    if effective_g < min_g:
+        warnings.warn(
+            "Near-zero dE/dB (clock transition or level anticrossing): the "
+            "frequency-to-field conversion factor diverges, so this transition "
+            "is skipped. Consider frequency-domain broadening or set "
+            "Spec.freq2field = False.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        return None
+    return 1.0 / effective_g
 
 
 def _brentq(f, a, b, xtol, rtol, maxiter=100):
@@ -141,15 +195,16 @@ def _find_root(func, field_left, field_right, fa, fb, xtol, rtol):
 
 
 def _root_record(spin, mwFreq, set_field, field_left, field_right, jj, kk,
-                 Temperature, fa, fb, xtol, parallel=False):
+                 Temperature, fa, fb, xtol, parallel=False, freq2field=True):
     """
     Inputs: Spin object; microwave frequency (MHz); callable that sets the
     field-dependent Hamiltonian; bracket endpoints; level indices jj and kk;
     temperature (K); endpoint residuals; absolute tolerance; whether the
-    microwave field is parallel to the static field.
+    microwave field is parallel to the static field; whether to compute the
+    frequency-to-field factor.
 
-    Returns: (field, jj, kk, intensity), or None when the transition
-    probability is zero.
+    Returns: (field, jj, kk, intensity, factor), or None when the transition
+    probability is zero or the factor is singular.
     """
     def residual(x):
         set_field(x)
@@ -163,20 +218,28 @@ def _root_record(spin, mwFreq, set_field, field_left, field_right, jj, kk,
                                          parallel=parallel)
     if probability > 0.0:
         difference = population_difference(eigvals, jj, kk, Temperature)
-        return (field, jj, kk, probability * difference)
+        factor = 1.0
+        if freq2field:
+            factor = freq2field_factor(eigvals, eigvecs, jj, kk,
+                                       spin.H_total, spin.H_B_grad)
+            if factor is None:
+                return None
+        return (field, jj, kk, probability * difference, factor)
     return None
 
 
 def find_root_Emod(spin, mwFreq, EF, field_left, field_right, jj, kk,
-                   modulation_symbol, Temperature, fa=None, fb=None, parallel=False):
+                   modulation_symbol, Temperature, fa=None, fb=None, parallel=False,
+                   freq2field=True):
     """
     Inputs: Spin object; microwave frequency (MHz); electric-field vector EF;
     bracket endpoints; level indices jj and kk; modulation_symbol ("positive"
     or "negative"); temperature (K); optional endpoint residuals; whether the
-    microwave field is parallel to the static field.
+    microwave field is parallel to the static field; whether to compute the
+    frequency-to-field factor.
 
-    Returns: (field, jj, kk, intensity), or None when the transition
-    probability is zero.
+    Returns: (field, jj, kk, intensity, factor), or None when the transition
+    probability is zero or the factor is singular.
 
     Notes: the absolute tolerance is 0.01 G, well below the field resolution.
     """
@@ -184,20 +247,22 @@ def find_root_Emod(spin, mwFreq, EF, field_left, field_right, jj, kk,
         spin, mwFreq,
         lambda x: spin.modulate_E_T(x, EF, modulation_symbol),
         field_left, field_right, jj, kk, Temperature, fa, fb, xtol=0.01,
-        parallel=parallel,
+        parallel=parallel, freq2field=freq2field,
     )
 
 
 def find_root_Bmod(spin, mwFreq, Bmod, field_left, field_right, jj, kk,
-                   modulation_symbol, Temperature, fa=None, fb=None, parallel=False):
+                   modulation_symbol, Temperature, fa=None, fb=None, parallel=False,
+                   freq2field=True):
     """
     Inputs: Spin object; microwave frequency (MHz); modulated field Bmod (G);
     bracket endpoints; level indices jj and kk; modulation_symbol ("positive"
     or "negative"); temperature (K); optional endpoint residuals; whether the
-    microwave field is parallel to the static field.
+    microwave field is parallel to the static field; whether to compute the
+    frequency-to-field factor.
 
-    Returns: (field, jj, kk, intensity), or None when the transition
-    probability is zero.
+    Returns: (field, jj, kk, intensity, factor), or None when the transition
+    probability is zero or the factor is singular.
 
     Notes: the absolute tolerance is 0.05 G, about 0.14 MHz.
     """
@@ -205,20 +270,22 @@ def find_root_Bmod(spin, mwFreq, Bmod, field_left, field_right, jj, kk,
         spin, mwFreq,
         lambda x: spin.modulate_B(x, Bmod, modulation_symbol),
         field_left, field_right, jj, kk, Temperature, fa, fb, xtol=0.05,
-        parallel=parallel,
+        parallel=parallel, freq2field=freq2field,
     )
 
 
 def find_root_param(spin, mwFreq, field_left, field_right, jj, kk,
-                    modulation_symbol, Temperature, fa=None, fb=None, parallel=False):
+                    modulation_symbol, Temperature, fa=None, fb=None, parallel=False,
+                    freq2field=True):
     """
     Inputs: Spin object; microwave frequency (MHz); bracket endpoints; level
     indices jj and kk; modulation_symbol ("positive" or "negative");
     temperature (K); optional endpoint residuals; whether the microwave field
-    is parallel to the static field.
+    is parallel to the static field; whether to compute the frequency-to-field
+    factor.
 
-    Returns: (field, jj, kk, intensity), or None when the transition
-    probability is zero.
+    Returns: (field, jj, kk, intensity, factor), or None when the transition
+    probability is zero or the factor is singular.
 
     Notes: the absolute tolerance is 0.01 G,  well below the field resolution.
     """
@@ -226,5 +293,5 @@ def find_root_param(spin, mwFreq, field_left, field_right, jj, kk,
         spin, mwFreq,
         lambda x: spin.modulate_param(x, modulation_symbol),
         field_left, field_right, jj, kk, Temperature, fa, fb, xtol=0.01,
-        parallel=parallel,
+        parallel=parallel, freq2field=freq2field,
     )

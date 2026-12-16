@@ -9,8 +9,8 @@ above a relative threshold.
 
 def truncate_observable(transitions, num_allowed, rel_thresh=1e-3):
     """
-    Inputs: transitions (field, jj, kk, intensity); number of allowed
-    transitions to keep; relative intensity threshold.
+    Inputs: transitions (field, jj, kk, intensity[, factor]); number of
+    allowed transitions to keep; relative intensity threshold.
 
     Returns: the kept transitions, sorted by decreasing intensity magnitude.
 
