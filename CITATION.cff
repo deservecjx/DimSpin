@@ -9,7 +9,7 @@ version: "0.3.0"
 date-released: "2026-12-17"
 license: "MIT"
 repository-code: "https://github.com/deservecjx/DimSpin"
-doi: "10.5281/zenodo.25155028"
+doi: "10.5281/zenodo.25324323"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24358712"

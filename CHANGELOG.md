@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   method, recovering the central fine-structure branch missed by the
   high-field search.
 
+### Notes
+
+- Archived on Zenodo: version DOI 10.5281/zenodo.25324323, concept DOI
+  10.5281/zenodo.24358712.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
