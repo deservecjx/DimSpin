@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- `Spec.freq2field` (default `True`), the generalized frequency-to-field
+  conversion factor (Aasa-Vänngård 1/g) applied to transition intensities
+  after observable transitions are selected. Transitions with a near-zero
+  slope emit a `RuntimeWarning` and are skipped; degenerate levels use a
+  central finite difference of the eigenvalue gap.
+
+### Changed
+
+- Resonance-search methods return the frequency-to-field factor as the fifth
+  element of each transition record.
+
+### Fixed
+
+- The Mn(Me6tren)Cl powder and single-crystal examples use the adaptive-grid
+  method, recovering the central fine-structure branch missed by the
+  high-field search.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
