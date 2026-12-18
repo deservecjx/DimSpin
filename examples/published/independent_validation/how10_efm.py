@@ -56,7 +56,7 @@ def main():
     plt.ylabel("EFM intensity (arb. units)")
     plt.legend()
     plt.tight_layout()
-    plt.ylim(-0.2e-9, 3.299e-9)
+    plt.ylim(-0.1e-9, 0.5e-9)
     plt.show()
 
 
