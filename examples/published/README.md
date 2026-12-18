@@ -11,6 +11,12 @@ in the literature. They are grouped by their role in the accompanying paper:
   original figures, but as an independent test of the code on unfamiliar
   systems, with the published data providing the reference point.
 
+Install the release used for these examples with
+
+```bash
+pip install DimSpin==0.3.0
+```
+
 Run any script from the repository root, for example
 
 ```bash
