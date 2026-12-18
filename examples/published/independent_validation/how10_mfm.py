@@ -1,6 +1,6 @@
 """Clock-transition EPR spectrum of HoW10 at 9.15 GHz.
 
-HoW10 ([Ho(W5O18)2]^9-) has S = 8 and I = 7/2. The parameters are taken from
+HoW10 ([Ho(W5O18)2]^9-) has J = 8 and I = 7/2. The parameters are taken from
 Liu et al., Nat. Phys. 2021, 17, 1205-1209 (doi:10.1038/s41567-021-01355-4).
 The field is tilted by 38 deg from the easy axis.
 

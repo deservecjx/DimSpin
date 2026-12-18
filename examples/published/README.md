@@ -27,7 +27,7 @@ All parameters are in MHz and fields in Gauss.
 
 ## Overview
 
-| Script | System | S, I | Modulation | Reference | Demonstrates |
+| Script | System | Spin, I | Modulation | Reference | Demonstrates |
 | --- | --- | --- | --- | --- | --- |
 | `main_text_cases/aco_gmod.py` | aCo complex | 1/2, 7/2 | `param` dg | Liu et al., J. Am. Chem. Soc. 2025, 147, 10423 (doi:10.1021/jacs.4c17949) | dg-modulated EFM; hyperfine intensities scale with B |
 | `main_text_cases/aco_amod.py` | aCo complex | 1/2, 7/2 | `param` dA | Liu et al., J. Am. Chem. Soc. 2025, 147, 10423 (doi:10.1021/jacs.4c17949) | dA-modulated EFM; hyperfine intensities scale with mI |
@@ -43,7 +43,7 @@ All parameters are in MHz and fields in Gauss.
 | `independent_validation/cawo4_yb_efm.py` | CaWO4:Yb | 1/2, 0 | `Emod` (T) | Mims, Phys. Rev. 1965, 140, A531 (doi:10.1103/PhysRev.140.A531) | electric-field shift and its angular dependence |
 | `independent_validation/zno_mn_mfm.py` | ZnO:Mn | 5/2, 5/2 | `Bmod` | George et al., Phys. Rev. Lett. 2013, 110, 027601 (doi:10.1103/PhysRevLett.110.027601) | angle-dependent MFM |
 | `independent_validation/zno_mn_sec_analysis.py` | ZnO:Mn | 5/2, 5/2 | `Bmod` + `param` dD | George et al., Phys. Rev. Lett. 2013, 110, 027601 (doi:10.1103/PhysRevLett.110.027601) | I = 0 control; EFM/MFM ratio 4:2:0:2:4; predicted EFM spectrum |
-| `independent_validation/how10_mfm.py` | HoW10 | 8, 7/2 | `Bmod` | Liu et al., Nat. Phys. 2021, 17, 1205-1209 (doi:10.1038/s41567-021-01355-4) | four clock transitions; non-clock line near 2600 G |
-| `independent_validation/how10_efm.py` | HoW10 | 8, 7/2 | `param` dB4 | Liu et al., Nat. Phys. 2021, 17, 1205-1209 (doi:10.1038/s41567-021-01355-4) | single-molecule EFM; inversion-related pair cancels |
+| `independent_validation/how10_mfm.py` | HoW10 | J = 8, 7/2 | `Bmod` | Liu et al., Nat. Phys. 2021, 17, 1205-1209 (doi:10.1038/s41567-021-01355-4) | four clock transitions; non-clock line near 2600 G |
+| `independent_validation/how10_efm.py` | HoW10 | J = 8, 7/2 | `param` dB4 | Liu et al., Nat. Phys. 2021, 17, 1205-1209 (doi:10.1038/s41567-021-01355-4) | single-molecule EFM; inversion-related pair cancels |
 
 Detailed descriptions of all cases are given in the accompanying article.

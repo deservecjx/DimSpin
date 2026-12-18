@@ -1,7 +1,8 @@
 """Electric-field modulation of HoW10 at 9.15 GHz.
 
-A single molecule with dB4 = 5.9e-8 * 1.5e5 MHz (E = 1.5e5 V/m) shows EFM
-signals at the four clock transitions. The inversion-related partner in the
+HoW10 has J = 8 and I = 7/2. A single molecule with
+dB4 = 5.9e-8 * 1.5e5 MHz (E = 1.5e5 V/m) shows EFM signals at the four clock
+transitions. The inversion-related partner in the
 unit cell has the opposite dB4; adding the two first-harmonic spectra
 cancels the linear EFM, as required by the centrosymmetric crystal. The
 linear spin-electric coupling remains visible as a +/- splitting or as an
